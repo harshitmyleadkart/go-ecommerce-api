@@ -1,7 +1,67 @@
 package main
 
-import "fmt"
+import (
+	"context"
+	"log"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/myleadkart/student-api/internal/config"
+)
 
 func main() {
-	fmt.Print("Hello World")
+	// load config
+	cfg := config.MustLoad()
+
+	//  ye line se ek box crete hote hai jiska naam router hai usme saare route path
+	//   ke sath or methods ke sath likhe hote hai , router browser request ko dekhta
+	//    hai ki vaha se konsi request aaye uske hisb se vo function execute kr deta hi asha
+	router := http.NewServeMux()
+
+	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("Welcome to Students API"))
+	})
+
+	// databse setup
+	// setup router
+	// setup server
+
+	server := http.Server{
+		Addr:    cfg.Addr,
+		Handler: router,
+	}
+
+	slog.Info("Server Started ", slog.String("address", cfg.Addr))
+	//fmt.Printf("Server Started Successfully... %s", cfg.HttpServer.Addr)
+
+	// Gracefully Shutting Down the Server...
+
+	done := make(chan os.Signal, 1)
+
+	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
+
+	go func() {
+		err := server.ListenAndServe()
+		if err != nil {
+			log.Fatal("Failed to Started the Server")
+		}
+	}()
+
+	<-done
+
+	slog.Info("Shutting Down the Server...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := server.Shutdown(ctx); err != nil {
+		slog.Error("Failed to Shutdown Server", slog.String("error", err.Error()))
+	}
+
+	slog.Info("Server Shutdown Successfully...")
+
 }
