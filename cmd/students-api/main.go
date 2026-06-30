@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/myleadkart/student-api/internal/config"
+	students "github.com/myleadkart/student-api/internal/http/handlers/student"
 )
 
 func main() {
@@ -22,9 +23,7 @@ func main() {
 	//    hai ki vaha se konsi request aaye uske hisb se vo function execute kr deta hi asha
 	router := http.NewServeMux()
 
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("Welcome to Students API"))
-	})
+	router.HandleFunc("POST /api/students", students.New())
 
 	// databse setup
 	// setup router
