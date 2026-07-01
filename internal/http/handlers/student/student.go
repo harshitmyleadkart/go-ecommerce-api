@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/go-playground/validator"
 	"github.com/myleadkart/student-api/internal/storage"
@@ -60,5 +61,23 @@ func New(storage storage.Student) http.HandlerFunc {
 		}
 
 		response.WriteJson(w, http.StatusCreated, map[string]int64{"id": lastId})
+	}
+}
+
+func GetById(storage storage.Student) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		slog.Info("Getting User ID", slog.String("id", id))
+		intId, err := strconv.ParseInt(id, 10, 64)
+		if err != nil {
+			response.WriteJson(w, http.StatusBadRequest, response.GeneralError(err))
+			return
+		}
+		student, e := storage.GetStudentById(intId)
+		if e != nil {
+			response.WriteJson(w, http.StatusNotFound, response.GeneralError(e))
+			return
+		}
+		response.WriteJson(w, http.StatusOK, student)
 	}
 }
