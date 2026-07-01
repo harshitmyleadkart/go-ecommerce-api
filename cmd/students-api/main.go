@@ -12,20 +12,27 @@ import (
 
 	"github.com/myleadkart/student-api/internal/config"
 	students "github.com/myleadkart/student-api/internal/http/handlers/student"
+	"github.com/myleadkart/student-api/internal/storage/sqlite"
 )
 
 func main() {
 	// load config
 	cfg := config.MustLoad()
+	// databse setup
+	storage, err := sqlite.New(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	slog.Info("storage Initialized", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
 
 	//  ye line se ek box crete hote hai jiska naam router hai usme saare route path
 	//   ke sath or methods ke sath likhe hote hai , router browser request ko dekhta
 	//    hai ki vaha se konsi request aaye uske hisb se vo function execute kr deta hi asha
 	router := http.NewServeMux()
 
-	router.HandleFunc("POST /api/students", students.New())
+	router.HandleFunc("POST /api/students", students.New(storage))
 
-	// databse setup
 	// setup router
 	// setup server
 

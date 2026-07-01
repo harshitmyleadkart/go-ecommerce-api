@@ -27,8 +27,8 @@ go.work.sum
 # env file
 .env
 
-/ config
-storage
+/config
+/storage
 
 # Editor/IDE
 # .idea/
