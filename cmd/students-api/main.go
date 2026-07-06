@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"log/slog"
 	"net/http"
@@ -10,32 +11,28 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/myleadkart/student-api/internal/config"
-	students "github.com/myleadkart/student-api/internal/http/handlers/student"
-	"github.com/myleadkart/student-api/internal/storage/sqlite"
+
+	"github.com/myleadkart/student-api/internal/http/middleware"
+	"github.com/myleadkart/student-api/internal/http/routes"
+	postgres "github.com/myleadkart/student-api/internal/storage/postgres"
 )
 
 func main() {
-	// load config
 	cfg := config.MustLoad()
-	// databse setup
-	storage, err := sqlite.New(cfg)
+	fmt.Printf("%+v\n", cfg)
+	storage, err := postgres.New(cfg)
+
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	slog.Info("storage Initialized", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
-
-	//  ye line se ek box crete hote hai jiska naam router hai usme saare route path
-	//   ke sath or methods ke sath likhe hote hai , router browser request ko dekhta
-	//    hai ki vaha se konsi request aaye uske hisb se vo function execute kr deta hi asha
-	router := http.NewServeMux()
-
-	router.HandleFunc("POST /api/students", students.New(storage))
-	router.HandleFunc("GET /api/students/{id}", students.GetById(storage))
-
-	// setup router
-	// setup server
+	
+	router := chi.NewRouter()
+	router.Use(middleware.Logger)
+	routes.RegisterRoutes(router, storage)
 
 	server := http.Server{
 		Addr:    cfg.Addr,
@@ -43,9 +40,6 @@ func main() {
 	}
 
 	slog.Info("Server Started ", slog.String("address", cfg.Addr))
-	//fmt.Printf("Server Started Successfully... %s", cfg.HttpServer.Addr)
-
-	// Gracefully Shutting Down the Server...
 
 	done := make(chan os.Signal, 1)
 

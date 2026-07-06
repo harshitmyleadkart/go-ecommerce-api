@@ -3,7 +3,6 @@ package sqlite
 import (
 	"database/sql"
 	"fmt"
-
 	_ "github.com/mattn/go-sqlite3"
 	"github.com/myleadkart/student-api/internal/config"
 	"github.com/myleadkart/student-api/internal/types"
@@ -14,7 +13,9 @@ type Sqlite struct {
 }
 
 func New(cfg *config.Config) (*Sqlite, error) {
+
 	db, err := sql.Open("sqlite3", cfg.StoragePath)
+
 	if err != nil {
 		return nil, err
 	}
@@ -33,29 +34,25 @@ func New(cfg *config.Config) (*Sqlite, error) {
 	return &Sqlite{
 		Db: db,
 	}, nil
-
 }
 
 func (s *Sqlite) CreateStudent(name string, email string, age int) (int64, error) {
-
 	stmt, err := s.Db.Prepare("INSERT INTO students (name , email, age) VALUES (?,?,?)")
 	if err != nil {
 		return 0, err
 	}
 	defer stmt.Close()
-
 	result, err := stmt.Exec(name, email, age)
 	if err != nil {
 		return 0, err
 	}
-
 	lastId, err := result.LastInsertId()
 	if err != nil {
 		return 0, err
 	}
-
 	return lastId, nil
 }
+
 
 func (s *Sqlite) GetStudentById(id int64) (types.Student, error) {
 	stmt, err := s.Db.Prepare("SELECT * FROM students WHERE id = ? LIMIT 1")

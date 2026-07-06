@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/go-playground/validator"
+    "github.com/go-playground/validator/v10"
 	"github.com/myleadkart/student-api/internal/storage"
 	"github.com/myleadkart/student-api/internal/types"
 	"github.com/myleadkart/student-api/internal/utils/response"
@@ -29,6 +29,7 @@ func New(storage storage.Student) http.HandlerFunc {
 		// Ab is line ko poora English me padhte hain. -->> err := json.NewDecoder(r.Body).Decode(&student)
 		// "Client ne jo request body bheji hai, usko JSON Decoder se padhkar student struct ke andar fill kar do. Agar kuch problem aaye to error return kar dena."
 		err := json.NewDecoder(r.Body).Decode(&student)
+
 		if errors.Is(err, io.EOF) {
 			// EOF ->  Ye Go ka ek predefined error hai.
 			// EOF ka full form hai. -->> End Of File
@@ -42,6 +43,7 @@ func New(storage storage.Student) http.HandlerFunc {
 			response.WriteJson(w, http.StatusBadGateway, response.GeneralError(err))
 			return
 		}
+
 		if err := validator.New().Struct(student); err != nil {
 			validateErrs := err.(validator.ValidationErrors)
 			response.WriteJson(w, http.StatusBadRequest, response.ValidationError(validateErrs))

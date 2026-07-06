@@ -12,10 +12,20 @@ type HttpServer struct {
 	Addr string `yaml:"address" env-required:"true"`
 }
 
+type Database struct {
+	Host     string `yaml:"host" env-required:"true"`
+	Port     string `yaml:"port" env-required:"true"`
+	User     string `yaml:"user" env-required:"true"`
+	Password string `yaml:"password"`
+	Name     string `yaml:"dbname" env-required:"true"`
+	SSLMode  string `yaml:"sslmode" env-required:"true"`
+}
+
 type Config struct {
-	Env         string `yaml:"env" env:"ENV"  env-required:"true" env-default:"production"`
-	StoragePath string `yaml:"storage_path" env-required:"true" `
-	HttpServer  `yaml:"http_server"`
+	Env string `yaml:"env" env:"ENV"  env-required:"true" env-default:"production"`
+	//StoragePath string `yaml:"storage_path" env-required:"true" `
+	Database   `yaml:"database"`
+	HttpServer `yaml:"http_server"`
 }
 
 func MustLoad() *Config {
